@@ -115,3 +115,29 @@ def test_source_refresh_preserves_data_on_failure(isolated_db):
     body = r.json()
     assert body["checked"] >= 1
     assert all(item["status"] == "unavailable" for item in body["results"])
+
+
+def test_firebase_google_auth_verification_and_role_isolation(isolated_db):
+    client = TestClient(app)
+
+    # Invalid/forged token must be rejected with 401
+    r_bad = client.post("/api/v1/auth/google", json={"id_token": "forged.jwt.token"})
+    assert r_bad.status_code == 401
+
+    # Valid verified Firebase ID token issues customer-only JWT
+    with patch(
+        "firebase_admin.auth.verify_id_token",
+        return_value={"uid": "fb_uid_123", "email": "googleuser@example.com", "name": "Google User"},
+    ):
+        r_ok = client.post("/api/v1/auth/google", json={"id_token": "valid.firebase.idtoken"})
+    assert r_ok.status_code == 200
+    data = r_ok.json()
+    assert data["user"]["role"] == "customer"
+    assert data["user"]["email"] == "googleuser@example.com"
+
+    # Google user cannot access staff-only endpoints
+    r_staff = client.post(
+        "/api/v1/admin/sources/refresh",
+        headers={"Authorization": f"Bearer {data['access_token']}"},
+    )
+    assert r_staff.status_code == 403

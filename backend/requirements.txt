@@ -10,4 +10,5 @@ pymupdf>=1.24
 llama-index-core>=0.12
 llama-index-embeddings-huggingface>=0.4
 litellm>=1.50
+firebase-admin>=6.0
 pytest>=8.0

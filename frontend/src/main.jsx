@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
+import { signInWithPopup, signOut } from 'firebase/auth';
+import { auth, googleProvider } from './firebase';
 import { MarkdownText } from './markdown.jsx';
 import { PersonalFinanceView } from './PersonalFinanceView.jsx';
 import './style.css';
@@ -95,6 +97,7 @@ function App() {
   const [authName, setAuthName] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authError, setAuthError] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
 
   const [sessionId, setSessionId] = useState(null);
   const [conversations, setConversations] = useState([]);
@@ -274,6 +277,50 @@ function App() {
     } catch {
       setAuthError('Backend unavailable');
     }
+  }
+
+  async function handleGoogleSignIn() {
+    setAuthError('');
+    setAuthLoading(true);
+    try {
+      const cred = await signInWithPopup(auth, googleProvider);
+      const idToken = await cred.user.getIdToken();
+      const r = await fetch(`${API}/auth/google`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id_token: idToken }),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        setAuthError(d.detail || 'Google sign-in failed');
+        setAuthLoading(false);
+        return;
+      }
+      sessionStorage.setItem('credora_token', d.access_token);
+      sessionStorage.setItem('credora_user', JSON.stringify(d.user));
+      setAuthToken(d.access_token);
+      setAuthUser(d.user);
+      setSessionId(null);
+      setMessages([]);
+      setAuthModal(false);
+    } catch (err) {
+      setAuthError(err?.message || 'Google sign-in cancelled or failed');
+    }
+    setAuthLoading(false);
+  }
+
+  async function handleSignOut() {
+    try {
+      await signOut(auth);
+    } catch {
+      // ignore if not signed in via Firebase
+    }
+    sessionStorage.removeItem('credora_token');
+    sessionStorage.removeItem('credora_user');
+    setAuthToken('customer-demo');
+    setAuthUser(null);
+    setSessionId(null);
+    setMessages([]);
   }
 
   async function refreshOfficialSources() {
@@ -472,9 +519,15 @@ function App() {
         <div className="sidebar-footer">
           <div className="auth-status-row">
             <span>{authUser ? `${authUser.name} (${authUser.role})` : 'Demo customer'}</span>
-            <button type="button" className="btn-link" onClick={() => setAuthModal(true)}>
-              {authUser ? 'Switch' : 'Sign in'}
-            </button>
+            {authUser ? (
+              <button type="button" className="btn-link" onClick={handleSignOut}>
+                Sign out
+              </button>
+            ) : (
+              <button type="button" className="btn-link" onClick={() => setAuthModal(true)}>
+                Sign in
+              </button>
+            )}
           </div>
           <p>Never share PIN, password, or OTP</p>
         </div>
