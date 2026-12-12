@@ -1,0 +1,231 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 1587 1122" font-family="Inter, Segoe UI, system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a8442a" />
+    </marker>
+  </defs>
+
+  <!-- A3 Sheet Background -->
+  <rect x="0" y="0" width="1587" height="1122" fill="#faf6f0" />
+  <rect x="16" y="16" width="1555" height="1090" fill="none" stroke="#8c776b" stroke-width="1.5" />
+
+  <!-- Header -->
+  <text x="40" y="58" font-size="24" font-weight="700" fill="#2c221e">Credora: System Architecture</text>
+  <text x="40" y="80" font-size="13" fill="#5c4d45">Cost-Aware Hybrid RAG Banking Assistant (High-Level, Mid-Level, and Low-Level Views)</text>
+  <text x="1547" y="56" font-size="12" fill="#7a6a61" text-anchor="end">Sheet: A3 Landscape (420mm x 297mm)</text>
+  <text x="1547" y="76" font-size="12" fill="#7a6a61" text-anchor="end">Repository: credora-2</text>
+  <line x1="40" y1="94" x2="1547" y2="94" stroke="#8c776b" stroke-width="1.5" />
+
+  <!-- ==================== 1. HIGH-LEVEL ARCHITECTURE ==================== -->
+  <rect x="40" y="112" width="1507" height="186" rx="4" fill="#f6efe4" stroke="#d6c8b8" stroke-width="1" />
+  <line x1="185" y1="124" x2="185" y2="286" stroke="#d6c8b8" stroke-width="1" />
+  <text x="56" y="192" font-size="16" font-weight="700" fill="#a8442a">High-Level</text>
+  <text x="56" y="212" font-size="11" fill="#5c4d45">System context,</text>
+  <text x="56" y="227" font-size="11" fill="#5c4d45">roles, and flow</text>
+
+  <!-- High-Level Nodes -->
+  <!-- Node 1: Users -->
+  <rect x="205" y="142" width="220" height="126" rx="4" fill="#fffcf7" stroke="#8c776b" stroke-width="1" />
+  <text x="220" y="170" font-size="13" font-weight="700" fill="#2c221e">Users &amp; Roles</text>
+  <text x="220" y="194" font-size="11" fill="#5c4d45">Customer (PUBLIC, CUSTOMER)</text>
+  <text x="220" y="212" font-size="11" fill="#5c4d45">Staff / Admin (PUBLIC,</text>
+  <text x="220" y="228" font-size="11" fill="#5c4d45">CUSTOMER, INTERNAL)</text>
+
+  <line x1="425" y1="205" x2="455" y2="205" stroke="#a8442a" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- Node 2: React SPA -->
+  <rect x="459" y="142" width="230" height="126" rx="4" fill="#fbf2e1" stroke="#c88a2e" stroke-width="1" />
+  <text x="474" y="170" font-size="13" font-weight="700" fill="#2c221e">React + Vite SPA</text>
+  <text x="474" y="188" font-size="10.5" font-family="monospace" fill="#a8442a">frontend/src, src/App.tsx</text>
+  <text x="474" y="210" font-size="11" fill="#5c4d45">Chat UI, citation view,</text>
+  <text x="474" y="226" font-size="11" fill="#5c4d45">document &amp; admin panels</text>
+
+  <line x1="689" y1="205" x2="719" y2="205" stroke="#a8442a" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- Node 3: FastAPI -->
+  <rect x="723" y="142" width="260" height="126" rx="4" fill="#f9ebe4" stroke="#c2593f" stroke-width="1" />
+  <text x="738" y="170" font-size="13" font-weight="700" fill="#2c221e">FastAPI Backend</text>
+  <text x="738" y="188" font-size="10.5" font-family="monospace" fill="#a8442a">backend/app/main.py</text>
+  <text x="738" y="210" font-size="11" fill="#5c4d45">REST API (/api/v1), JWT auth,</text>
+  <text x="738" y="226" font-size="11" fill="#5c4d45">7-route decision engine, RAG</text>
+
+  <line x1="983" y1="205" x2="1013" y2="205" stroke="#a8442a" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- Node 4: AI & Embeddings -->
+  <rect x="1017" y="142" width="240" height="126" rx="4" fill="#fbf2e1" stroke="#c88a2e" stroke-width="1" />
+  <text x="1032" y="170" font-size="13" font-weight="700" fill="#2c221e">AI &amp; Embedding Layer</text>
+  <text x="1032" y="188" font-size="10.5" font-family="monospace" fill="#a8442a">llm.py, embeddings.py</text>
+  <text x="1032" y="210" font-size="11" fill="#5c4d45">all-MiniLM-L6-v2 (384d),</text>
+  <text x="1032" y="226" font-size="11" fill="#5c4d45">Gemini &amp; Groq tier routing</text>
+
+  <line x1="1257" y1="205" x2="1287" y2="205" stroke="#a8442a" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- Node 5: Data & Vector Stores -->
+  <rect x="1291" y="142" width="236" height="126" rx="4" fill="#eef1e8" stroke="#6e7b58" stroke-width="1" />
+  <text x="1306" y="170" font-size="13" font-weight="700" fill="#2c221e">Data &amp; Vector Stores</text>
+  <text x="1306" y="188" font-size="10.5" font-family="monospace" fill="#a8442a">Redis Stack + SQLite</text>
+  <text x="1306" y="210" font-size="11" fill="#5c4d45">HNSW vector index, semantic</text>
+  <text x="1306" y="226" font-size="11" fill="#5c4d45">FAQ cache, chat history, users</text>
+
+  <!-- ==================== 2. MID-LEVEL ARCHITECTURE ==================== -->
+  <rect x="40" y="314" width="1507" height="340" rx="4" fill="#f3eadc" stroke="#d6c8b8" stroke-width="1" />
+  <line x1="185" y1="326" x2="185" y2="642" stroke="#d6c8b8" stroke-width="1" />
+  <text x="56" y="468" font-size="16" font-weight="700" fill="#a8442a">Mid-Level</text>
+  <text x="56" y="488" font-size="11" fill="#5c4d45">API routers, core</text>
+  <text x="56" y="503" font-size="11" fill="#5c4d45">services, and RAG</text>
+  <text x="56" y="518" font-size="11" fill="#5c4d45">pipeline modules</text>
+
+  <!-- Column 1: API Layer -->
+  <text x="205" y="340" font-size="12" font-weight="700" fill="#5c4d45">API Layer (/api/v1)</text>
+  <line x1="205" y1="346" x2="615" y2="346" stroke="#d6c8b8" stroke-width="1" />
+
+  <rect x="205" y="358" width="410" height="82" rx="4" fill="#fffcf7" stroke="#8c776b" stroke-width="1" />
+  <text x="220" y="380" font-size="12.5" font-weight="700" fill="#2c221e">Auth &amp; Health</text>
+  <text x="220" y="397" font-size="10.5" font-family="monospace" fill="#a8442a">api/auth.py, api/health.py</text>
+  <text x="220" y="418" font-size="11" fill="#5c4d45">JWT login, demo bearer tokens, Redis/DB readiness checks</text>
+
+  <rect x="205" y="452" width="410" height="82" rx="4" fill="#f9ebe4" stroke="#c2593f" stroke-width="1" />
+  <text x="220" y="474" font-size="12.5" font-weight="700" fill="#2c221e">Chat Endpoint</text>
+  <text x="220" y="491" font-size="10.5" font-family="monospace" fill="#a8442a">api/chat.py</text>
+  <text x="220" y="512" font-size="11" fill="#5c4d45">Receives query + session_id, invokes query_service</text>
+
+  <rect x="205" y="546" width="410" height="82" rx="4" fill="#fffcf7" stroke="#8c776b" stroke-width="1" />
+  <text x="220" y="568" font-size="12.5" font-weight="700" fill="#2c221e">Documents &amp; Admin</text>
+  <text x="220" y="585" font-size="10.5" font-family="monospace" fill="#a8442a">api/documents.py, api/admin.py</text>
+  <text x="220" y="606" font-size="11" fill="#5c4d45">PDF upload/delete, visibility tags, cache &amp; index stats</text>
+
+  <!-- Column 2: Core Orchestration -->
+  <text x="645" y="340" font-size="12" font-weight="700" fill="#5c4d45">Core Orchestration</text>
+  <line x1="645" y1="346" x2="1085" y2="346" stroke="#d6c8b8" stroke-width="1" />
+
+  <rect x="645" y="358" width="440" height="82" rx="4" fill="#f9ebe4" stroke="#c2593f" stroke-width="1" />
+  <text x="660" y="380" font-size="12.5" font-weight="700" fill="#2c221e">Query Service</text>
+  <text x="660" y="397" font-size="10.5" font-family="monospace" fill="#a8442a">services/query_service.py</text>
+  <text x="660" y="418" font-size="11" fill="#5c4d45">Context loader, evidence grounding, citations &amp; conflict notes</text>
+
+  <rect x="645" y="452" width="440" height="82" rx="4" fill="#fbf2e1" stroke="#c88a2e" stroke-width="1" />
+  <text x="660" y="474" font-size="12.5" font-weight="700" fill="#2c221e">7-Route Decision Engine</text>
+  <text x="660" y="491" font-size="10.5" font-family="monospace" fill="#a8442a">decision_engine.py</text>
+  <text x="660" y="512" font-size="11" fill="#5c4d45">Deterministic classifier routing queries by cost, intent, security</text>
+
+  <rect x="645" y="546" width="440" height="82" rx="4" fill="#fffcf7" stroke="#8c776b" stroke-width="1" />
+  <text x="660" y="568" font-size="12.5" font-weight="700" fill="#2c221e">Bootstrap &amp; Sources</text>
+  <text x="660" y="585" font-size="10.5" font-family="monospace" fill="#a8442a">services/bootstrap.py, official_sources.py</text>
+  <text x="660" y="606" font-size="11" fill="#5c4d45">Seeds demo_docs PDFs and official bank policy URLs on startup</text>
+
+  <!-- Column 3: RAG & Model Providers -->
+  <text x="1115" y="340" font-size="12" font-weight="700" fill="#5c4d45">RAG &amp; Model Providers</text>
+  <line x1="1115" y1="346" x2="1527" y2="346" stroke="#d6c8b8" stroke-width="1" />
+
+  <rect x="1115" y="358" width="412" height="82" rx="4" fill="#eef1e8" stroke="#6e7b58" stroke-width="1" />
+  <text x="1130" y="380" font-size="12.5" font-weight="700" fill="#2c221e">PDF Ingestion</text>
+  <text x="1130" y="397" font-size="10.5" font-family="monospace" fill="#a8442a">rag/ingestion.py</text>
+  <text x="1130" y="418" font-size="11" fill="#5c4d45">PyMuPDF page-level extraction, chunking, metadata tagging</text>
+
+  <rect x="1115" y="452" width="412" height="82" rx="4" fill="#fbf2e1" stroke="#c88a2e" stroke-width="1" />
+  <text x="1130" y="474" font-size="12.5" font-weight="700" fill="#2c221e">Embeddings &amp; LLM</text>
+  <text x="1130" y="491" font-size="10.5" font-family="monospace" fill="#a8442a">embeddings.py, llm.py</text>
+  <text x="1130" y="512" font-size="11" fill="#5c4d45">Local SentenceTransformer (384d); Gemini / Groq tiers</text>
+
+  <rect x="1115" y="546" width="412" height="82" rx="4" fill="#fffcf7" stroke="#8c776b" stroke-width="1" />
+  <text x="1130" y="568" font-size="12.5" font-weight="700" fill="#2c221e">Authorization Filter</text>
+  <text x="1130" y="585" font-size="10.5" font-family="monospace" fill="#a8442a">stores.py (is_authorized)</text>
+  <text x="1130" y="606" font-size="11" fill="#5c4d45">Filters retrieved chunks by user role vs document visibility</text>
+
+  <!-- ==================== 3. LOW-LEVEL ARCHITECTURE ==================== -->
+  <rect x="40" y="670" width="1507" height="378" rx="4" fill="#efe4d4" stroke="#d6c8b8" stroke-width="1" />
+  <line x1="185" y1="682" x2="185" y2="1036" stroke="#d6c8b8" stroke-width="1" />
+  <text x="56" y="845" font-size="16" font-weight="700" fill="#a8442a">Low-Level</text>
+  <text x="56" y="865" font-size="11" fill="#5c4d45">7-route execution</text>
+  <text x="56" y="880" font-size="11" fill="#5c4d45">paths &amp; schemas</text>
+
+  <!-- Left: 7-Route Table -->
+  <text x="205" y="698" font-size="12" font-weight="700" fill="#5c4d45">Deterministic 7-Route Execution (decision_engine.py -&gt; query_service.py)</text>
+  <line x1="205" y1="704" x2="1005" y2="704" stroke="#d6c8b8" stroke-width="1" />
+
+  <rect x="205" y="716" width="800" height="312" fill="#fffcf7" stroke="#8c776b" stroke-width="1" />
+  <!-- Table Header -->
+  <rect x="205" y="716" width="800" height="32" fill="#fbf2e1" stroke="#8c776b" stroke-width="1" />
+  <text x="218" y="737" font-size="11.5" font-weight="700" fill="#2c221e">Route</text>
+  <text x="380" y="737" font-size="11.5" font-weight="700" fill="#2c221e">Trigger / Condition</text>
+  <text x="640" y="737" font-size="11.5" font-weight="700" fill="#2c221e">Execution Path &amp; Cost</text>
+  <line x1="365" y1="716" x2="365" y2="1028" stroke="#d6c8b8" stroke-width="1" />
+  <line x1="625" y1="716" x2="625" y2="1028" stroke="#d6c8b8" stroke-width="1" />
+
+  <!-- Row 1 -->
+  <line x1="205" y1="788" x2="1005" y2="788" stroke="#d6c8b8" stroke-width="1" />
+  <text x="218" y="772" font-size="11" font-family="monospace" font-weight="700" fill="#a8442a">Cache</text>
+  <text x="380" y="772" font-size="11" fill="#5c4d45">Semantic FAQ cosine hit in Redis</text>
+  <text x="640" y="772" font-size="11" fill="#5c4d45">Return cached answer + sources (0 LLM calls)</text>
+
+  <!-- Row 2 -->
+  <line x1="205" y1="828" x2="1005" y2="828" stroke="#d6c8b8" stroke-width="1" />
+  <text x="218" y="812" font-size="11" font-family="monospace" font-weight="700" fill="#a8442a">Conversational</text>
+  <text x="380" y="812" font-size="11" fill="#5c4d45">Greeting or chitchat intent</text>
+  <text x="640" y="812" font-size="11" fill="#5c4d45">Lightweight response without retrieval</text>
+
+  <!-- Row 3 -->
+  <line x1="205" y1="868" x2="1005" y2="868" stroke="#d6c8b8" stroke-width="1" />
+  <text x="218" y="852" font-size="11" font-family="monospace" font-weight="700" fill="#a8442a">Secure Workflow</text>
+  <text x="380" y="852" font-size="11" fill="#5c4d45">Account, PII, or transaction action</text>
+  <text x="640" y="852" font-size="11" fill="#5c4d45">Auth gate check; route to secure workflow</text>
+
+  <!-- Row 4 -->
+  <line x1="205" y1="908" x2="1005" y2="908" stroke="#d6c8b8" stroke-width="1" />
+  <text x="218" y="892" font-size="11" font-family="monospace" font-weight="700" fill="#a8442a">Low Direct</text>
+  <text x="380" y="892" font-size="11" fill="#5c4d45">General banking concept</text>
+  <text x="640" y="892" font-size="11" fill="#5c4d45">Fast LLM with LOW_DIRECT_SYSTEM_PROMPT</text>
+
+  <!-- Row 5 -->
+  <line x1="205" y1="948" x2="1005" y2="948" stroke="#d6c8b8" stroke-width="1" />
+  <text x="218" y="932" font-size="11" font-family="monospace" font-weight="700" fill="#a8442a">Low RAG</text>
+  <text x="380" y="932" font-size="11" fill="#5c4d45">Standard policy or rate lookup</text>
+  <text x="640" y="932" font-size="11" fill="#5c4d45">Redis HNSW KNN + auth filter -&gt; fast LLM</text>
+
+  <!-- Row 6 -->
+  <line x1="205" y1="988" x2="1005" y2="988" stroke="#d6c8b8" stroke-width="1" />
+  <text x="218" y="972" font-size="11" font-family="monospace" font-weight="700" fill="#a8442a">High RAG</text>
+  <text x="380" y="972" font-size="11" fill="#5c4d45">Multi-bank compare or complex query</text>
+  <text x="640" y="972" font-size="11" fill="#5c4d45">Redis HNSW KNN + auth -&gt; high LLM + conflict</text>
+
+  <!-- Row 7 -->
+  <text x="218" y="1012" font-size="11" font-family="monospace" font-weight="700" fill="#a8442a">Abstain</text>
+  <text x="380" y="1012" font-size="11" fill="#5c4d45">Out-of-scope or missing evidence</text>
+  <text x="640" y="1012" font-size="11" fill="#5c4d45">Safe refusal; no unverified policy claims</text>
+
+  <!-- Right: Storage Schemas -->
+  <text x="1030" y="698" font-size="12" font-weight="700" fill="#5c4d45">Storage Schemas (stores.py &amp; db.py)</text>
+  <line x1="1030" y1="704" x2="1527" y2="704" stroke="#d6c8b8" stroke-width="1" />
+
+  <rect x="1030" y="716" width="497" height="150" rx="4" fill="#eef1e8" stroke="#6e7b58" stroke-width="1" />
+  <text x="1046" y="742" font-size="13" font-weight="700" fill="#2c221e">Redis Stack (HNSW + Cache)</text>
+  <text x="1046" y="760" font-size="10.5" font-family="monospace" fill="#a8442a">docker-compose.yml (redis-stack-server:6379)</text>
+  <text x="1046" y="784" font-size="11" fill="#5c4d45">Vector Index: embedding (384d float32), doc_id, doc_name,</text>
+  <text x="1046" y="802" font-size="11" fill="#5c4d45">page, visibility (PUBLIC | CUSTOMER | INTERNAL),</text>
+  <text x="1046" y="820" font-size="11" fill="#5c4d45">effective_date, source_url.</text>
+  <text x="1046" y="842" font-size="11" fill="#5c4d45">Semantic FAQ Cache: query embedding + cached response.</text>
+
+  <rect x="1030" y="878" width="497" height="150" rx="4" fill="#eef1e8" stroke="#6e7b58" stroke-width="1" />
+  <text x="1046" y="904" font-size="13" font-weight="700" fill="#2c221e">SQLite (Relational Store)</text>
+  <text x="1046" y="922" font-size="10.5" font-family="monospace" fill="#a8442a">backend/app/db.py</text>
+  <text x="1046" y="946" font-size="11" fill="#5c4d45">users (id, email, role, hashed_password)</text>
+  <text x="1046" y="966" font-size="11" fill="#5c4d45">sessions (id, user_id, created_at)</text>
+  <text x="1046" y="986" font-size="11" fill="#5c4d45">messages (session_id, role, content, route, sources)</text>
+  <text x="1046" y="1006" font-size="11" fill="#5c4d45">documents (metadata) &amp; audit_logs</text>
+
+  <!-- Footer / Legend -->
+  <line x1="40" y1="1064" x2="1547" y2="1064" stroke="#d6c8b8" stroke-width="1" />
+  <rect x="40" y="1076" width="14" height="12" rx="2" fill="#fffcf7" stroke="#8c776b" stroke-width="1" />
+  <text x="60" y="1086" font-size="11" fill="#7a6a61">Standard Component</text>
+
+  <rect x="195" y="1076" width="14" height="12" rx="2" fill="#f9ebe4" stroke="#c2593f" stroke-width="1" />
+  <text x="215" y="1086" font-size="11" fill="#7a6a61">Core Orchestration</text>
+
+  <rect x="345" y="1076" width="14" height="12" rx="2" fill="#fbf2e1" stroke="#c88a2e" stroke-width="1" />
+  <text x="365" y="1086" font-size="11" fill="#7a6a61">UI &amp; AI Models</text>
+
+  <rect x="475" y="1076" width="14" height="12" rx="2" fill="#eef1e8" stroke="#6e7b58" stroke-width="1" />
+  <text x="495" y="1086" font-size="11" fill="#7a6a61">Data &amp; Ingestion</text>
+
+  <text x="1547" y="1086" font-size="11" fill="#7a6a61" text-anchor="end">Credora Architecture Sheet: High / Mid / Low Level</text>
+</svg>
