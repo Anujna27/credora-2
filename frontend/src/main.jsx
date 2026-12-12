@@ -381,7 +381,7 @@ function App() {
       if (r.ok) {
         setUploadStatus({
           type: 'success',
-          text: `Processed ${d.document_name} (${d.pages} pages, ${d.chunks} chunks, ID: ${d.document_id}, backend: ${d.storage_backend || 'ok'})`,
+          text: `Processed ${d.document_name} (${d.pages} pages, ${d.ocr_pages || 0} OCR-processed, ${d.chunks} chunks, ID: ${d.document_id}, backend: ${d.storage_backend || 'ok'})`,
         });
         setFile(null);
         setDocId('');
