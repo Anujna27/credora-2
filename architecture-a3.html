@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Credora A3 landscape system architecture diagram covering high-level, mid-level, and low-level views." />
+  <title>Credora: System Architecture (A3 Landscape)</title>
+  <style>
+/* hallmark: v2.0.0 | theme: warm-paper (custom) | genre: editorial | scope: diagram */
+/* critique: A3 landscape three-tier architecture sheet using plain shapes and warm earth tones */
+    :root {
+      --bg-canvas: #f5efe6;
+      --bg-sheet: #faf6f0;
+      --bg-band-high: #f6efe4;
+      --bg-band-mid: #f3eadc;
+      --bg-band-low: #efe4d4;
+      --bg-node: #fffcf7;
+      --bg-node-accent: #f9ebe4;
+      --bg-node-warm: #fbf2e1;
+      --bg-node-earth: #eef1e8;
+
+      --ink-primary: #2c221e;
+      --ink-secondary: #5c4d45;
+      --ink-muted: #7a6a61;
+      --ink-accent: #a8442a;
+
+      --border-strong: #8c776b;
+      --border-soft: #d6c8b8;
+      --border-accent: #c2593f;
+      --border-warm: #c88a2e;
+      --border-earth: #6e7b58;
+
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+
+      --radius-plain: 4px;
+      --gap-sm: 4px;
+      --gap-md: 8px;
+      --gap-lg: 12px;
+    }
+
+    @page {
+      size: A3 landscape;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      overflow-x: clip;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      line-height: 1.35;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .sheet-wrap {
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .a3-sheet {
+      width: 420mm;
+      height: 297mm;
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border-strong);
+      padding: 10mm 11mm;
+      display: grid;
+      grid-template-rows: auto 1fr 1.25fr 1.35fr auto;
+      gap: 6mm;
+    }
+
+    /* Header */
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1.5px solid var(--border-strong);
+      padding-bottom: 3mm;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    .sheet-subtitle {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .sheet-meta {
+      text-align: right;
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+
+    /* Tier Bands */
+    .tier-band {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-plain);
+      padding: 4mm 5mm;
+      display: grid;
+      grid-template-columns: 34mm minmax(0, 1fr);
+      gap: 5mm;
+      align-items: stretch;
+    }
+
+    .tier-high { background-color: var(--bg-band-high); }
+    .tier-mid  { background-color: var(--bg-band-mid); }
+    .tier-low  { background-color: var(--bg-band-low); }
+
+    .tier-label {
+      border-right: 1px solid var(--border-soft);
+      padding-right: 4mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .tier-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-accent);
+    }
+
+    .tier-desc {
+      font-size: 9.5px;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    /* Plain Nodes */
+    .node {
+      background-color: var(--bg-node);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-plain);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .node-accent {
+      background-color: var(--bg-node-accent);
+      border-color: var(--border-accent);
+    }
+
+    .node-warm {
+      background-color: var(--bg-node-warm);
+      border-color: var(--border-warm);
+    }
+
+    .node-earth {
+      background-color: var(--bg-node-earth);
+      border-color: var(--border-earth);
+    }
+
+    .node-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .node-path {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--ink-accent);
+      margin-top: 1px;
+    }
+
+    .node-body {
+      font-size: 9.5px;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    /* Simple Connectors */
+    .flow-row {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+    }
+
+    .arrow-h {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-accent);
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+
+    /* High-Level Grid */
+    .high-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1.25fr auto 1.25fr auto 1.15fr;
+      gap: 4px;
+      align-items: stretch;
+    }
+
+    /* Mid-Level Grid */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1.2fr;
+      gap: var(--gap-md);
+      align-items: stretch;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-sm);
+    }
+
+    .group-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 2px;
+      margin-bottom: 2px;
+    }
+
+    /* Low-Level Grid */
+    .low-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: var(--gap-lg);
+      align-items: stretch;
+    }
+
+    .route-table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: var(--bg-node);
+      border: 1px solid var(--border-strong);
+      font-size: 9.5px;
+    }
+
+    .route-table th,
+    .route-table td {
+      border: 1px solid var(--border-soft);
+      padding: 4px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .route-table th {
+      background-color: var(--bg-node-warm);
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .route-code {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--ink-accent);
+    }
+
+    .store-grid {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: var(--gap-sm);
+    }
+
+    /* Footer */
+    .sheet-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border-soft);
+      padding-top: 2.5mm;
+      font-size: 9.5px;
+      color: var(--ink-muted);
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch-base   { background-color: var(--bg-node); }
+    .swatch-accent { background-color: var(--bg-node-accent); border-color: var(--border-accent); }
+    .swatch-warm   { background-color: var(--bg-node-warm); border-color: var(--border-warm); }
+    .swatch-earth  { background-color: var(--bg-node-earth); border-color: var(--border-earth); }
+
+    @media print {
+      .sheet-wrap {
+        padding: 0;
+      }
+      .a3-sheet {
+        border: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet-wrap">
+    <main class="a3-sheet">
+      <!-- Header -->
+      <header class="sheet-header">
+        <div>
+          <h1 class="sheet-title">Credora: System Architecture</h1>
+          <p class="sheet-subtitle">Cost-Aware Hybrid RAG Banking Assistant (High-Level, Mid-Level, and Low-Level Views)</p>
+        </div>
+        <div class="sheet-meta">
+          <div>Sheet: A3 Landscape (420mm x 297mm)</div>
+          <div>Repository: credora-2</div>
+        </div>
+      </header>
+
+      <!-- 1. HIGH-LEVEL ARCHITECTURE -->
+      <section class="tier-band tier-high" aria-label="High-Level Architecture">
+        <div class="tier-label">
+          <div class="tier-name">High-Level</div>
+          <div class="tier-desc">System context, user roles, and primary data flow</div>
+        </div>
+        <div class="high-grid">
+          <div class="node">
+            <div class="node-title">Users &amp; Roles</div>
+            <div class="node-body">
+              Customer (PUBLIC, CUSTOMER docs)<br />
+              Staff / Admin (PUBLIC, CUSTOMER, INTERNAL docs)
+            </div>
+          </div>
+          <div class="arrow-h">-&gt;</div>
+          <div class="node node-warm">
+            <div class="node-title">React + Vite SPA</div>
+            <div class="node-path">frontend/src, src/App.tsx</div>
+            <div class="node-body">Chat UI, citation view, document &amp; admin panels</div>
+          </div>
+          <div class="arrow-h">-&gt;</div>
+          <div class="node node-accent">
+            <div class="node-title">FastAPI Backend</div>
+            <div class="node-path">backend/app/main.py</div>
+            <div class="node-body">REST API (/api/v1), JWT auth, 7-route decision engine, RAG orchestration</div>
+          </div>
+          <div class="arrow-h">-&gt;</div>
+          <div class="node node-warm">
+            <div class="node-title">AI &amp; Embedding Layer</div>
+            <div class="node-path">llm.py, embeddings.py</div>
+            <div class="node-body">all-MiniLM-L6-v2 (384d), Gemini &amp; Groq tier routing</div>
+          </div>
+          <div class="arrow-h">-&gt;</div>
+          <div class="node node-earth">
+            <div class="node-title">Data &amp; Vector Stores</div>
+            <div class="node-path">Redis Stack + SQLite</div>
+            <div class="node-body">HNSW vector index, semantic FAQ cache, chat history, users</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MID-LEVEL ARCHITECTURE -->
+      <section class="tier-band tier-mid" aria-label="Mid-Level Architecture">
+        <div class="tier-label">
+          <div class="tier-name">Mid-Level</div>
+          <div class="tier-desc">API routers, core services, and RAG pipeline modules</div>
+        </div>
+        <div class="mid-grid">
+          <div class="col-stack">
+            <div class="group-title">API Layer (/api/v1)</div>
+            <div class="node">
+              <div class="node-title">Auth &amp; Health</div>
+              <div class="node-path">api/auth.py, api/health.py</div>
+              <div class="node-body">JWT login, demo bearer tokens, Redis/DB readiness</div>
+            </div>
+            <div class="node node-accent">
+              <div class="node-title">Chat Endpoint</div>
+              <div class="node-path">api/chat.py</div>
+              <div class="node-body">Receives query + session_id, invokes query_service</div>
+            </div>
+            <div class="node">
+              <div class="node-title">Documents &amp; Admin</div>
+              <div class="node-path">api/documents.py, api/admin.py</div>
+              <div class="node-body">PDF upload/delete, visibility tags, cache &amp; index stats</div>
+            </div>
+          </div>
+
+          <div class="col-stack">
+            <div class="group-title">Core Orchestration</div>
+            <div class="node node-accent">
+              <div class="node-title">Query Service</div>
+              <div class="node-path">services/query_service.py</div>
+              <div class="node-body">Loads conversation context, enforces evidence grounding, formats citations &amp; conflict notes</div>
+            </div>
+            <div class="node node-warm">
+              <div class="node-title">7-Route Decision Engine</div>
+              <div class="node-path">decision_engine.py</div>
+              <div class="node-body">Deterministic classifier routing queries by cost, intent, and security</div>
+            </div>
+            <div class="node">
+              <div class="node-title">Bootstrap &amp; Sources</div>
+              <div class="node-path">services/bootstrap.py, official_sources.py</div>
+              <div class="node-body">Seeds demo_docs PDFs and official bank policy URLs on startup</div>
+            </div>
+          </div>
+
+          <div class="col-stack">
+            <div class="group-title">RAG &amp; Model Providers</div>
+            <div class="node node-earth">
+              <div class="node-title">PDF Ingestion</div>
+              <div class="node-path">rag/ingestion.py</div>
+              <div class="node-body">PyMuPDF page-level extraction, chunking, metadata tagging</div>
+            </div>
+            <div class="node node-warm">
+              <div class="node-title">Embeddings &amp; LLM</div>
+              <div class="node-path">embeddings.py, llm.py</div>
+              <div class="node-body">Local SentenceTransformer (384d); Gemini / Groq for LOW &amp; HIGH tiers</div>
+            </div>
+            <div class="node">
+              <div class="node-title">Authorization Filter</div>
+              <div class="node-path">stores.py (is_authorized)</div>
+              <div class="node-body">Filters retrieved chunks by role vs document visibility</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. LOW-LEVEL ARCHITECTURE -->
+      <section class="tier-band tier-low" aria-label="Low-Level Architecture">
+        <div class="tier-label">
+          <div class="tier-name">Low-Level</div>
+          <div class="tier-desc">7-route execution paths and storage schemas</div>
+        </div>
+        <div class="low-grid">
+          <div class="col-stack">
+            <div class="group-title">Deterministic 7-Route Execution (decision_engine.py -&gt; query_service.py)</div>
+            <table class="route-table">
+              <thead>
+                <tr>
+                  <th>Route</th>
+                  <th>Trigger / Condition</th>
+                  <th>Execution Path &amp; Cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="route-code">Cache</td>
+                  <td>Semantic FAQ cosine hit in Redis</td>
+                  <td>Return cached answer + sources directly (0 LLM calls)</td>
+                </tr>
+                <tr>
+                  <td class="route-code">Conversational</td>
+                  <td>Greeting or chitchat intent</td>
+                  <td>Lightweight response without retrieval</td>
+                </tr>
+                <tr>
+                  <td class="route-code">Secure Workflow</td>
+                  <td>Account, PII, or transaction action</td>
+                  <td>Auth gate check; route to secure workflow</td>
+                </tr>
+                <tr>
+                  <td class="route-code">Low Direct</td>
+                  <td>General banking concept</td>
+                  <td>Fast LLM with LOW_DIRECT_SYSTEM_PROMPT (no RAG)</td>
+                </tr>
+                <tr>
+                  <td class="route-code">Low RAG</td>
+                  <td>Standard policy or rate lookup</td>
+                  <td>Redis HNSW KNN + auth filter -&gt; fast LLM + citations</td>
+                </tr>
+                <tr>
+                  <td class="route-code">High RAG</td>
+                  <td>Multi-bank compare or complex query</td>
+                  <td>Redis HNSW KNN + auth filter -&gt; high-tier LLM + conflict check</td>
+                </tr>
+                <tr>
+                  <td class="route-code">Abstain</td>
+                  <td>Out-of-scope or insufficient evidence</td>
+                  <td>Safe refusal; no unverified policy claims</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="col-stack">
+            <div class="group-title">Storage Schemas (stores.py &amp; db.py)</div>
+            <div class="store-grid">
+              <div class="node node-earth">
+                <div class="node-title">Redis Stack (HNSW + Cache)</div>
+                <div class="node-path">docker-compose.yml (redis/redis-stack-server:6379)</div>
+                <div class="node-body">
+                  Vector Index: embedding (384d float32), doc_id, doc_name, page, visibility (PUBLIC | CUSTOMER | INTERNAL), effective_date, source_url.<br />
+                  Semantic FAQ Cache: query embedding + cached response.
+                </div>
+              </div>
+              <div class="node node-earth">
+                <div class="node-title">SQLite (Relational Store)</div>
+                <div class="node-path">backend/app/db.py</div>
+                <div class="node-body">
+                  Tables: users (role, hashed_password), sessions, messages (role, content, route, sources), documents (metadata), audit_logs.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="sheet-footer">
+        <div class="legend">
+          <div class="legend-item"><span class="swatch swatch-base"></span><span>Standard Component</span></div>
+          <div class="legend-item"><span class="swatch swatch-accent"></span><span>Core Orchestration</span></div>
+          <div class="legend-item"><span class="swatch swatch-warm"></span><span>UI &amp; AI Models</span></div>
+          <div class="legend-item"><span class="swatch swatch-earth"></span><span>Data &amp; Ingestion</span></div>
+        </div>
+        <div>Credora Architecture Sheet: High / Mid / Low Level</div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
