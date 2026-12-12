@@ -1,32 +1,52 @@
-# React + TypeScript + Vite
+# Credora — Cost-Aware Hybrid RAG Banking Assistant
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Credora is a hybrid RAG banking support assistant featuring a semantic FAQ-first cache, deterministic 7-route decision engine (`CACHE`, `CONVERSATIONAL`, `LOW_DIRECT`, `LOW_RAG`, `HIGH_RAG`, `SECURE_WORKFLOW`, `ABSTAIN`), Redis Stack HNSW vector search, Sentence Transformers (`all-MiniLM-L6-v2`) embeddings, PyMuPDF page-level PDF ingestion, metadata-based document authorization (`PUBLIC`, `CUSTOMER`, `INTERNAL`), SQLite-backed JWT authentication and persistent chat history, and a responsive React/Vite frontend.
 
-Currently, two official plugins are available:
+## How to Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+### 1. Start Redis Stack
+From the project root (`D:\credora-2` or `/mnt/d/credora-2`):
+```bash
+docker compose up -d redis
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+### 2. Start the Backend (Recommended: WSL2 / Linux Python 3.12)
+```bash
+source ~/credora-venv/bin/activate
+cd /mnt/d/credora-2/backend
+cp .env.example .env   # Add your GEMINI_API_KEY and GROQ_API_KEY
+uvicorn app.main:app --host 0.0.0.0 --reload --port 8000
+```
+*Note: On Windows with Python 3.12 installed:*
+```powershell
+cd D:\credora-2\backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+### 3. Start the Frontend
+```bash
+cd /mnt/d/credora-2/frontend   # or D:\credora-2\frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173`.
+
+### 4. Demo Accounts
+- **Customer 1**: `customer@credora.demo` / `customer123` (or bearer token `customer-demo`)
+- **Customer 2**: `customer2@credora.demo` / `customer123` (or bearer token `customer-2`)
+- **Staff / Admin**: `staff@credora.demo` / `staff123` (or bearer token `staff-demo`)
+
+### 5. Run Tests & Production Build
+```bash
+# Backend tests (in WSL2 ~/credora-venv)
+source ~/credora-venv/bin/activate
+cd /mnt/d/credora-2
+python -m pytest backend/tests -v
+
+# Frontend production build
+cd frontend
+npm run build
+```

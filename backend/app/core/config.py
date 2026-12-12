@@ -1,5 +1,8 @@
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field
+
+_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 
 class Settings(BaseSettings):
@@ -39,7 +42,7 @@ class Settings(BaseSettings):
             "http://127.0.0.1:4173",
         ]
     )
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_prefix="")
+    model_config = SettingsConfigDict(env_file=str(_ENV_FILE), extra="ignore", env_prefix="")
 
     def token_users(self) -> dict[str, dict[str, str]]:
         """Parse DEMO_TOKENS entries of shape token:role[:user_id[:tenant_id]]."""

@@ -648,16 +648,24 @@ function App() {
                               <p className="user-text">{m.text}</p>
                             ) : (
                               <>
-                                <MarkdownText text={m.answer} />
+                                <MarkdownText
+                                  text={
+                                    m.status === 'provider_unavailable'
+                                      ? 'The banking assistant is temporarily unable to connect to the language model. Please try again shortly.'
+                                      : m.answer
+                                  }
+                                />
                                 {m.route !== 'CONVERSATIONAL' && (
                                   <div className="meta">
                                     {m.route && <span className="badge">{m.route}</span>}
                                     <span className="badge">
                                       {m.cached ? 'CACHE HIT' : 'CACHE MISS'}
                                     </span>
-                                    <span className="badge">
-                                      Confidence {Math.round((m.confidence || 0) * 100)}%
-                                    </span>
+                                    {m.status !== 'provider_unavailable' && (
+                                      <span className="badge">
+                                        Confidence {Math.round((m.confidence || 0) * 100)}%
+                                      </span>
+                                    )}
                                     {m.status && m.status !== 'success' && (
                                       <span className="badge">Status: {m.status}</span>
                                     )}
