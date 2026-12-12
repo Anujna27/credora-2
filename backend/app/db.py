@@ -208,7 +208,7 @@ def get_conversation_messages(user_id: str, conversation_id: str) -> list[dict]:
             raise PermissionError("Conversation belongs to another user")
         rows = conn.execute(
             "SELECT id, role, content, route, cached, confidence, status, sources_json, created_at "
-            "FROM messages WHERE conversation_id = ? AND user_id = ? ORDER BY created_at ASC",
+            "FROM messages WHERE conversation_id = ? AND user_id = ? ORDER BY created_at ASC, rowid ASC",
             (conversation_id, user_id),
         ).fetchall()
     out = []
