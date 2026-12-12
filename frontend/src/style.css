@@ -1,0 +1,262 @@
+:root {
+  font-family: Inter, system-ui;
+  color: #10233f;
+  background: #eef3f8;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 860px;
+  margin: 30px auto;
+  background: #fff;
+  border: 1px solid #dce5ee;
+  border-radius: 20px;
+  box-shadow: 0 10px 35px #18324d12;
+  min-height: calc(100vh - 60px);
+  display: flex;
+  flex-direction: column;
+}
+header {
+  padding: 22px 28px;
+  border-bottom: 1px solid #e5ebf1;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+header h1 {
+  margin: 0;
+  font-size: 20px;
+}
+header p {
+  margin: 3px 0;
+  color: #718198;
+  font-size: 13px;
+}
+.mark {
+  background: #0c6b62;
+  color: #fff;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+header button {
+  margin-left: auto;
+  background: none;
+  border: 1px solid #d8e1e9;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #53667b;
+  cursor: pointer;
+}
+.chat {
+  padding: 28px;
+  flex: 1;
+  overflow: auto;
+}
+.welcome {
+  text-align: center;
+  padding: 70px 15px;
+  color: #60758b;
+}
+.welcome h2 {
+  color: #10233f;
+  margin: 0 0 8px;
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+.chips button {
+  background: #f4f8fb;
+  border: 1px solid #d8e5ed;
+  padding: 9px 12px;
+  border-radius: 20px;
+  color: #1b6171;
+  cursor: pointer;
+}
+.row {
+  display: flex;
+  margin: 12px 0;
+}
+.row.user {
+  justify-content: flex-end;
+}
+.bubble {
+  max-width: 75%;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: #f1f5f8;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.user .bubble {
+  background: #0c6b62;
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.bot .bubble {
+  border-bottom-left-radius: 4px;
+}
+.meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: #7890a4;
+  font-size: 11px;
+  margin-top: 10px;
+}
+.user .meta {
+  display: none;
+}
+.meta span {
+  background: #e5edf3;
+  padding: 3px 6px;
+  border-radius: 5px;
+}
+details {
+  color: #536b7f;
+  width: 100%;
+}
+form {
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid #e5ebf1;
+  padding: 18px 24px;
+}
+input,
+select {
+  flex: 1;
+  border: 1px solid #cedae4;
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: 14px;
+  background: #fff;
+}
+form button {
+  background: #0c6b62;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 20px;
+  cursor: pointer;
+}
+form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.admin {
+  border-top: 1px solid #e5ebf1;
+  padding: 14px 24px;
+  font-size: 13px;
+}
+.admin summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.admin-form {
+  border-top: 0;
+  padding: 10px 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.admin-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.admin-row button {
+  padding: 10px 16px;
+}
+.upload-status {
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin: 6px 0;
+  font-size: 12px;
+}
+.upload-status.success {
+  background: #e6f6ef;
+  color: #0e6245;
+  border: 1px solid #b7e4cf;
+}
+.upload-status.error {
+  background: #fdecec;
+  color: #9b1c1c;
+  border: 1px solid #f8b4b4;
+}
+.upload-status.info {
+  background: #eef4fb;
+  color: #1e429f;
+  border: 1px solid #c3ddfd;
+}
+.doc-list {
+  margin-top: 10px;
+}
+.doc-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.doc-list-header button,
+.delete-btn {
+  background: none;
+  border: 1px solid #cedae4;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  color: #53667b;
+}
+.delete-btn {
+  color: #9b1c1c;
+  border-color: #f3c6c6;
+}
+.doc-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.doc-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #f8fafc;
+  border: 1px solid #e5ebf1;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+footer {
+  text-align: center;
+  color: #8a9bad;
+  font-size: 11px;
+  padding: 0 0 18px;
+}
+@media (max-width: 700px) {
+  main {
+    margin: 0;
+    border-radius: 0;
+    min-height: 100vh;
+  }
+  .chat {
+    padding: 18px;
+  }
+  .bubble {
+    max-width: 88%;
+  }
+}
