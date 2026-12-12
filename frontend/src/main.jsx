@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MarkdownText } from './markdown.jsx';
+import { PersonalFinanceView } from './PersonalFinanceView.jsx';
 import './style.css';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
@@ -78,7 +79,7 @@ function MenuIcon() {
 }
 
 function App() {
-  const [view, setView] = useState('chat'); // 'chat' | 'admin'
+  const [view, setView] = useState('home'); // 'home' | 'chat' | 'finance' | 'admin'
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [authToken, setAuthToken] = useState(() => sessionStorage.getItem('credora_token') || 'customer-demo');
   const [authUser, setAuthUser] = useState(() => {
@@ -391,6 +392,16 @@ function App() {
           <span className="nav-label">Workspace</span>
           <button
             type="button"
+            className={`nav-item ${view === 'home' ? 'active' : ''}`}
+            onClick={() => {
+              setView('home');
+              setSidebarOpen(false);
+            }}
+          >
+            <span>Home</span>
+          </button>
+          <button
+            type="button"
             className={`nav-item ${view === 'chat' ? 'active' : ''}`}
             onClick={() => {
               setView('chat');
@@ -399,6 +410,16 @@ function App() {
           >
             <ChatIcon />
             <span>Banking Assistant</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-item ${view === 'finance' ? 'active' : ''}`}
+            onClick={() => {
+              setView('finance');
+              setSidebarOpen(false);
+            }}
+          >
+            <span>Personal Finance</span>
           </button>
           <button
             type="button"
@@ -471,7 +492,13 @@ function App() {
               <MenuIcon />
             </button>
             <h2 className="topbar-title">
-              {view === 'chat' ? 'Banking Assistant' : 'Policy Library'}
+              {view === 'home'
+                ? 'Credora Home'
+                : view === 'chat'
+                ? 'Banking Assistant'
+                : view === 'finance'
+                ? 'Personal Finance'
+                : 'Policy Library'}
             </h2>
           </div>
           <div className="topbar-actions">
@@ -491,7 +518,50 @@ function App() {
           </div>
         </header>
 
-        {view === 'admin' ? (
+        {view === 'home' ? (
+          <main className="home-workspace">
+            <div className="home-container">
+              <div className="home-hero">
+                <span className="welcome-eyebrow">Unified Banking &amp; Personal Finance</span>
+                <h2>Welcome to Credora</h2>
+                <p>
+                  Choose a workspace below. Your conversations and personal finance records remain
+                  saved and isolated to your account.
+                </p>
+              </div>
+              <div className="home-cards">
+                <button
+                  type="button"
+                  className="home-card"
+                  onClick={() => setView('chat')}
+                >
+                  <span className="home-card-tag">TAB 1</span>
+                  <h3>Banking Assistant</h3>
+                  <p>
+                    Ask about banking policies, education loan comparisons, government schemes, and
+                    uploaded PDFs with verified citations.
+                  </p>
+                  <span className="home-card-cta">Open Banking Assistant →</span>
+                </button>
+                <button
+                  type="button"
+                  className="home-card"
+                  onClick={() => setView('finance')}
+                >
+                  <span className="home-card-tag">TAB 2</span>
+                  <h3>Personal Finance</h3>
+                  <p>
+                    Track income and expenses, manage budgets, monitor savings goals, and explore
+                    financial literacy courses.
+                  </p>
+                  <span className="home-card-cta">Open Personal Finance →</span>
+                </button>
+              </div>
+            </div>
+          </main>
+        ) : view === 'finance' ? (
+          <PersonalFinanceView apiBase={API} authToken={authToken} />
+        ) : view === 'admin' ? (
           <main className="admin-workspace">
             <div className="admin-grid-layout">
               <section className="panel-card" aria-label="Upload policy PDF">

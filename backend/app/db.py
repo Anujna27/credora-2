@@ -83,6 +83,11 @@ def init_db() -> None:
                 checked_at REAL NOT NULL,
                 details TEXT
             );
+            CREATE TABLE IF NOT EXISTS finance_state (
+                user_id TEXT PRIMARY KEY,
+                data_json TEXT NOT NULL,
+                updated_at REAL NOT NULL
+            );
             """
         )
         # Seed demo users idempotently
@@ -270,3 +275,25 @@ def list_source_audits(limit: int = 20) -> list[dict]:
             (limit,),
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def get_finance_state(user_id: str) -> dict | None:
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT data_json, updated_at FROM finance_state WHERE user_id = ?",
+            (user_id,),
+        ).fetchone()
+    if not row:
+        return None
+    return {"data": json.loads(row["data_json"]), "updated_at": row["updated_at"]}
+
+
+def save_finance_state(user_id: str, data: dict) -> float:
+    now = time.time()
+    with get_conn() as conn:
+        conn.execute(
+            "INSERT INTO finance_state (user_id, data_json, updated_at) VALUES (?, ?, ?) "
+            "ON CONFLICT(user_id) DO UPDATE SET data_json = excluded.data_json, updated_at = excluded.updated_at",
+            (user_id, json.dumps(data), now),
+        )
+    return now
