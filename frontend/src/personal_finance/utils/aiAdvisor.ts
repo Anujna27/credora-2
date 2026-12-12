@@ -37,7 +37,21 @@ export function buildFinancialSummary(ctx: FinancialContext): string {
 }
 
 export function generateLocalAIResponse(query: string, ctx: FinancialContext): string {
-  const q = query.toLowerCase();
+  const q = query.trim().toLowerCase();
+
+  if (/^(hey|hi|hello|good morning|good afternoon|good evening|how are you)[!.\s?]*$/i.test(q)) {
+    if (q.includes('how are you')) {
+      return "I'm doing great, thanks for asking! How can I help with your budget, expenses, or savings goals today?";
+    }
+    return "Hey! I'm your Credora AI Finance Coach. I can help you understand your spending, manage budgets, and work towards your savings goals. What would you like to explore?";
+  }
+
+  if (/^(thank you|thanks|okay|ok|that'?s helpful|got it|cool|great|bye|goodbye)[!.\s?]*$/i.test(q)) {
+    return q.includes('bye')
+      ? 'Goodbye! Come back anytime you want to review your finances.'
+      : "You're welcome! Let me know if you'd like to check anything else.";
+  }
+
   const income = ctx.transactions
     .filter((t) => t.type === 'income')
     .reduce((s, t) => s + t.amount, 0);
@@ -46,6 +60,20 @@ export function generateLocalAIResponse(query: string, ctx: FinancialContext): s
     .reduce((s, t) => s + t.amount, 0);
   const net = income - expenses;
   const savingsRate = income > 0 ? Math.round((net / income) * 100) : 0;
+
+  if (q.includes('where am i spending') || q.includes('spending the most')) {
+    const byCat: Record<string, number> = {};
+    for (const t of ctx.transactions) {
+      if (t.type === 'expense') byCat[t.category] = (byCat[t.category] || 0) + t.amount;
+    }
+    const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+    if (!top) return 'You have no recorded expense transactions yet.';
+    return `Your highest spending category is **${top[0]}** at **${fmt(top[1])}** out of ${fmt(expenses)} total expenses.`;
+  }
+
+  if (q.includes('50/30/20') && !q.includes('my')) {
+    return 'The **50/30/20 rule** is a simple budgeting framework:\n• **50% Needs:** Housing, groceries, utilities, and essential EMIs.\n• **30% Wants:** Dining out, entertainment, and discretionary shopping.\n• **20% Savings & Investments:** Emergency fund, SIPs, PPF, or debt repayment.';
+  }
 
   if (q.includes('budget') || q.includes('spend') || q.includes('50/30/20')) {
     return `Based on your current tracker, your monthly income is ${fmt(income)} and expenses are ${fmt(expenses)}, leaving a net cash flow of ${fmt(net)} (${savingsRate}% savings rate).\n\nUnder the 50/30/20 rule for Indian salaries:\n• Needs target (50%): ${fmt(Math.round(income * 0.5))}\n• Wants target (30%): ${fmt(Math.round(income * 0.3))}\n• Savings & SIPs target (20%): ${fmt(Math.round(income * 0.2))}\n\nTip: Automate your Direct Mutual Fund SIPs between the 1st and 5th of each month right after salary credit.`;

@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { LayoutDashboard, ArrowLeftRight, BookOpen, PlayCircle, Users } from 'lucide-react';
+import { LayoutDashboard, ArrowLeftRight, BookOpen, PlayCircle, Users, Bot } from 'lucide-react';
 import './personal_finance.css';
 import { DashboardOverview } from './personal_finance/components/DashboardOverview';
 import { FinanceTracker } from './personal_finance/components/FinanceTracker';
 import { LiteracyCourses } from './personal_finance/components/LiteracyCourses';
 import { YouTubeHub } from './personal_finance/components/YouTubeHub';
 import { CommunityInsights } from './personal_finance/components/CommunityInsights';
+import { AIChatAdvisor } from './personal_finance/components/AIChatAdvisor';
 import {
   INITIAL_TRANSACTIONS,
   INITIAL_BUDGETS,
@@ -112,6 +113,7 @@ export function PersonalFinanceView({ apiBase, authToken }) {
           ['courses', 'Literacy Courses', BookOpen],
           ['videos', 'Video Hub', PlayCircle],
           ['community', 'Community', Users],
+          ['coach', 'AI Coach', Bot],
         ].map(([id, label, Icon]) => (
           <button
             key={id}
@@ -157,6 +159,15 @@ export function PersonalFinanceView({ apiBase, authToken }) {
         {subTab === 'courses' && <LiteracyCourses />}
         {subTab === 'videos' && <YouTubeHub />}
         {subTab === 'community' && <CommunityInsights />}
+        {subTab === 'coach' && (
+          <AIChatAdvisor
+            transactions={data.transactions || []}
+            budgets={data.budgets || []}
+            goals={data.goals || []}
+            apiBase={apiBase}
+            authToken={authToken}
+          />
+        )}
       </div>
     </main>
   );

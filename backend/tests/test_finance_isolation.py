@@ -75,3 +75,41 @@ def test_finance_persistence_and_cross_user_isolation(isolated_db):
 
     # Personal finance data is never added to RAG store.docs
     assert not any("Private Rent A" in d.get("text", "") for d in store.docs)
+
+
+def test_finance_coach_requires_auth_and_uses_summary(isolated_db):
+    client = TestClient(app)
+    assert client.post("/api/v1/finance/coach", json={"query": "How is my budget?"}).status_code == 401
+
+    # 1. Greeting
+    r1 = client.post("/api/v1/finance/coach", headers={"Authorization": "Bearer customer-demo"}, json={"query": "Hey"})
+    assert r1.status_code == 200
+    assert r1.json()["intent"] == "GREETING"
+    assert "Credora AI Finance Coach" in r1.json()["answer"]
+
+    # 2. How are you?
+    r2 = client.post("/api/v1/finance/coach", headers={"Authorization": "Bearer customer-demo"}, json={"query": "How are you?"})
+    assert r2.status_code == 200
+    assert r2.json()["intent"] == "GREETING"
+
+    # 3. Thanks
+    r3 = client.post("/api/v1/finance/coach", headers={"Authorization": "Bearer customer-demo"}, json={"query": "Thanks"})
+    assert r3.status_code == 200
+    assert r3.json()["intent"] == "GENERAL_CONVERSATION"
+
+    # 4-8. Financial analysis, specific questions, and guidance intents
+    for q, expected_intent in [
+        ("Analyze my spending habits.", "FINANCIAL_ANALYSIS"),
+        ("Where am I spending the most?", "SPECIFIC_FINANCIAL_QUESTION"),
+        ("How can I save more next month?", "SPECIFIC_FINANCIAL_QUESTION"),
+        ("Explain the 50/30/20 rule.", "FINANCIAL_GUIDANCE"),
+        ("Give me a complete financial overview.", "FINANCIAL_ANALYSIS"),
+    ]:
+        r = client.post(
+            "/api/v1/finance/coach",
+            headers={"Authorization": "Bearer customer-demo"},
+            json={"query": q, "summary": "Income: ₹50,000, Expenses: ₹20,000"},
+        )
+        assert r.status_code == 200
+        assert r.json()["intent"] == expected_intent
+        assert r.json()["status"] in ("success", "provider_unavailable")
