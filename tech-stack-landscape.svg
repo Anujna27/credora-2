@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" width="1440" height="810" role="img" aria-labelledby="title desc">
+  <title id="title">Credora Tech Stack Diagram</title>
+  <desc id="desc">Landscape architecture diagram showing the Frontend, Backend API, AI &amp; Retrieval Pipeline, and Data &amp; Infrastructure layers of Credora.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #FAF9F6; }
+      .surface { fill: #FFFFFF; stroke: #E4E4E7; stroke-width: 1.5; }
+      .surface-accent { fill: #EFF6FF; stroke: #BFDBFE; stroke-width: 1.5; }
+      .surface-muted { fill: #F4F4F5; stroke: #E4E4E7; stroke-width: 1.5; }
+      .title { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 32px; font-weight: 700; fill: #18181B; letter-spacing: -0.02em; }
+      .subtitle { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; font-weight: 400; fill: #52525B; }
+      .col-title { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 16px; font-weight: 600; fill: #18181B; }
+      .col-num { font-family: "JetBrains Mono", "Fira Code", monospace; font-size: 13px; font-weight: 600; fill: #1D4ED8; }
+      .item-title { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; font-weight: 600; fill: #18181B; }
+      .item-sub { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; font-weight: 400; fill: #52525B; }
+      .mono { font-family: "JetBrains Mono", "Fira Code", monospace; font-size: 12px; font-weight: 500; fill: #1D4ED8; }
+      .mono-muted { font-family: "JetBrains Mono", "Fira Code", monospace; font-size: 12px; font-weight: 400; fill: #52525B; }
+      .arrow-label { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 12px; font-weight: 500; fill: #52525B; }
+      .connector { stroke: #1D4ED8; stroke-width: 1.75; fill: none; }
+      .connector-muted { stroke: #A1A1AA; stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
+      .divider { stroke: #E4E4E7; stroke-width: 1; }
+    </style>
+
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#1D4ED8" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#A1A1AA" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect class="bg" width="1440" height="810" />
+
+  <!-- Header -->
+  <text x="64" y="72" class="title">Credora Tech Stack</text>
+  <text x="64" y="100" class="subtitle">Full-stack document intelligence &amp; retrieval architecture</text>
+  <line x1="64" y1="124" x2="1376" y2="124" class="divider" />
+
+  <!-- Column 1: Frontend -->
+  <g transform="translate(64, 156)">
+    <text x="0" y="20" class="col-num">01</text>
+    <text x="28" y="20" class="col-title">Frontend &amp; Auth</text>
+
+    <!-- React + Vite -->
+    <rect x="0" y="40" width="290" height="104" rx="8" class="surface" />
+    <text x="20" y="70" class="item-title">React 19 + TypeScript</text>
+    <text x="20" y="92" class="item-sub">Component UI built with Vite 8</text>
+    <text x="20" y="120" class="mono">react ^19.3 · vite ^8.4</text>
+
+    <!-- Tailwind -->
+    <rect x="0" y="160" width="290" height="104" rx="8" class="surface" />
+    <text x="20" y="190" class="item-title">Tailwind CSS v4</text>
+    <text x="20" y="212" class="item-sub">Utility styling &amp; Lucide icons</text>
+    <text x="20" y="240" class="mono">@tailwindcss/vite · lucide-react</text>
+
+    <!-- Firebase -->
+    <rect x="0" y="280" width="290" height="104" rx="8" class="surface-accent" />
+    <text x="20" y="310" class="item-title">Firebase SDK</text>
+    <text x="20" y="332" class="item-sub">Client authentication &amp; storage</text>
+    <text x="20" y="360" class="mono">firebase ^13.5 · VITE_FIREBASE_*</text>
+
+    <!-- Tooling -->
+    <rect x="0" y="400" width="290" height="84" rx="8" class="surface-muted" />
+    <text x="20" y="430" class="item-title">Frontend Tooling</text>
+    <text x="20" y="454" class="mono-muted">oxlint · tsc -b · vite build</text>
+  </g>
+
+  <!-- Column 2: Backend API -->
+  <g transform="translate(404, 156)">
+    <text x="0" y="20" class="col-num">02</text>
+    <text x="28" y="20" class="col-title">Backend API</text>
+
+    <!-- FastAPI -->
+    <rect x="0" y="40" width="290" height="104" rx="8" class="surface-accent" />
+    <text x="20" y="70" class="item-title">FastAPI + Uvicorn</text>
+    <text x="20" y="92" class="item-sub">Async REST &amp; multipart endpoints</text>
+    <text x="20" y="120" class="mono">fastapi &gt;=0.115 · uvicorn[standard]</text>
+
+    <!-- PyMuPDF -->
+    <rect x="0" y="160" width="290" height="104" rx="8" class="surface" />
+    <text x="20" y="190" class="item-title">PyMuPDF</text>
+    <text x="20" y="212" class="item-sub">PDF document parsing &amp; extraction</text>
+    <text x="20" y="240" class="mono">pymupdf &gt;=1.24</text>
+
+    <!-- Config & HTTP -->
+    <rect x="0" y="280" width="290" height="104" rx="8" class="surface" />
+    <text x="20" y="310" class="item-title">Config &amp; HTTP Client</text>
+    <text x="20" y="332" class="item-sub">Typed settings &amp; async requests</text>
+    <text x="20" y="360" class="mono">pydantic-settings · httpx</text>
+
+    <!-- Testing -->
+    <rect x="0" y="400" width="290" height="84" rx="8" class="surface-muted" />
+    <text x="20" y="430" class="item-title">Backend Testing</text>
+    <text x="20" y="454" class="mono-muted">pytest &gt;=8.0</text>
+  </g>
+
+  <!-- Column 3: AI & Retrieval -->
+  <g transform="translate(744, 156)">
+    <text x="0" y="20" class="col-num">03</text>
+    <text x="28" y="20" class="col-title">AI &amp; Retrieval Pipeline</text>
+
+    <!-- LlamaIndex -->
+    <rect x="0" y="40" width="290" height="104" rx="8" class="surface" />
+    <text x="20" y="70" class="item-title">LlamaIndex Core</text>
+    <text x="20" y="92" class="item-sub">Chunking, indexing &amp; query orchestration</text>
+    <text x="20" y="120" class="mono">llama-index-core &gt;=0.12</text>
+
+    <!-- Sentence Transformers -->
+    <rect x="0" y="160" width="290" height="104" rx="8" class="surface" />
+    <text x="20" y="190" class="item-title">HuggingFace Embeddings</text>
+    <text x="20" y="212" class="item-sub">Local vector embeddings &amp; NumPy</text>
+    <text x="20" y="240" class="mono">sentence-transformers &gt;=3.0</text>
+
+    <!-- LiteLLM -->
+    <rect x="0" y="280" width="290" height="104" rx="8" class="surface-accent" />
+    <text x="20" y="310" class="item-title">LiteLLM Gateway</text>
+    <text x="20" y="332" class="item-sub">Unified LLM provider interface</text>
+    <text x="20" y="360" class="mono">litellm &gt;=1.50</text>
+
+    <!-- Vector Math -->
+    <rect x="0" y="400" width="290" height="84" rx="8" class="surface-muted" />
+    <text x="20" y="430" class="item-title">Numerical Compute</text>
+    <text x="20" y="454" class="mono-muted">numpy &gt;=2.0</text>
+  </g>
+
+  <!-- Column 4: Data & Infra -->
+  <g transform="translate(1084, 156)">
+    <text x="0" y="20" class="col-num">04</text>
+    <text x="28" y="20" class="col-title">Data &amp; Infrastructure</text>
+
+    <!-- Redis Stack -->
+    <rect x="0" y="40" width="292" height="148" rx="8" class="surface-accent" />
+    <text x="20" y="70" class="item-title">Redis Stack Server</text>
+    <text x="20" y="92" class="item-sub">In-memory store &amp; vector search</text>
+    <text x="20" y="114" class="item-sub">Persistent volume: redis-data</text>
+    <text x="20" y="144" class="mono">redis/redis-stack-server:latest</text>
+    <text x="20" y="166" class="mono">port 6379 · redis &gt;=5.2</text>
+
+    <!-- Docker Compose -->
+    <rect x="0" y="204" width="292" height="104" rx="8" class="surface" />
+    <text x="20" y="234" class="item-title">Docker Compose</text>
+    <text x="20" y="256" class="item-sub">Local container orchestration</text>
+    <text x="20" y="284" class="mono">docker-compose.yml</text>
+
+    <!-- Environment -->
+    <rect x="0" y="324" width="292" height="160" rx="8" class="surface-muted" />
+    <text x="20" y="354" class="item-title">Runtime &amp; Deployment Notes</text>
+    <text x="20" y="380" class="item-sub">Static frontend (dist/) + Python API</text>
+    <text x="20" y="402" class="item-sub">Local embeddings require ~1 GB+ RAM</text>
+    <text x="20" y="430" class="mono-muted">.env.example · demo_docs/</text>
+  </g>
+
+  <!-- Connectors between columns -->
+  <path d="M 354 248 L 398 248" class="connector" marker-end="url(#arrow)" />
+  <text x="357" y="238" class="arrow-label">HTTP</text>
+
+  <path d="M 694 248 L 738 248" class="connector" marker-end="url(#arrow)" />
+  <text x="697" y="238" class="arrow-label">RAG</text>
+
+  <path d="M 1034 248 L 1078 248" class="connector" marker-end="url(#arrow)" />
+  <text x="1037" y="238" class="arrow-label">Vectors</text>
+
+  <!-- Footer Legend -->
+  <line x1="64" y1="696" x2="1376" y2="696" class="divider" />
+  <rect x="64" y="720" width="16" height="16" rx="3" class="surface-accent" />
+  <text x="88" y="733" class="item-sub">Core runtime / external service</text>
+
+  <rect x="320" y="720" width="16" height="16" rx="3" class="surface" />
+  <text x="344" y="733" class="item-sub">Application library</text>
+
+  <rect x="510" y="720" width="16" height="16" rx="3" class="surface-muted" />
+  <text x="534" y="733" class="item-sub">Tooling &amp; configuration</text>
+
+  <text x="1376" y="733" text-anchor="end" class="mono-muted">credora-2 · 1440×810 landscape</text>
+</svg>
