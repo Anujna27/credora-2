@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 import {
   BookOpen,
   Globe,
   LayoutDashboard,
+  LogOut,
   Sparkles,
-  Wallet,
   Video,
+  Wallet,
 } from 'lucide-react';
 import {
   INITIAL_BUDGETS,
@@ -19,15 +21,30 @@ import { AIChatAdvisor } from './components/AIChatAdvisor';
 import { LiteracyCourses } from './components/LiteracyCourses';
 import { YouTubeHub } from './components/YouTubeHub';
 import { CommunityInsights } from './components/CommunityInsights';
+import { AuthGate, type AuthUser } from './components/AuthGate';
+import { auth, isFirebaseConfigured } from './firebase';
 
 type Tab = 'overview' | 'tracker' | 'ai' | 'courses' | 'videos' | 'community';
 
 export function App() {
+  const [user, setUser] = useState<AuthUser | null>(() => {
+    try {
+      const saved = localStorage.getItem('credora_demo_session');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [authReady, setAuthReady] = useState(!isFirebaseConfigured);
+
   const [activeTab, setActiveTab] = useState<Tab>('overview');
+
+  const txKey = user ? `credora_transactions_${user.email}` : 'credora_transactions';
+  const goalsKey = user ? `credora_goals_${user.email}` : 'credora_goals';
 
   const [transactions, setTransactions] = useState<Transaction[]>(() => {
     try {
-      const saved = localStorage.getItem('credora_transactions');
+      const saved = localStorage.getItem(txKey);
       return saved ? JSON.parse(saved) : INITIAL_TRANSACTIONS;
     } catch {
       return INITIAL_TRANSACTIONS;
@@ -38,7 +55,7 @@ export function App() {
 
   const [goals, setGoals] = useState<SavingsGoal[]>(() => {
     try {
-      const saved = localStorage.getItem('credora_goals');
+      const saved = localStorage.getItem(goalsKey);
       return saved ? JSON.parse(saved) : INITIAL_GOALS;
     } catch {
       return INITIAL_GOALS;
@@ -46,12 +63,66 @@ export function App() {
   });
 
   useEffect(() => {
-    localStorage.setItem('credora_transactions', JSON.stringify(transactions));
-  }, [transactions]);
+    if (user) {
+      localStorage.setItem(txKey, JSON.stringify(transactions));
+    }
+  }, [transactions, txKey, user]);
 
   useEffect(() => {
-    localStorage.setItem('credora_goals', JSON.stringify(goals));
-  }, [goals]);
+    if (user) {
+      localStorage.setItem(goalsKey, JSON.stringify(goals));
+    }
+  }, [goals, goalsKey, user]);
+
+  useEffect(() => {
+    if (!isFirebaseConfigured || !auth) return;
+    const unsub = onAuthStateChanged(auth, (fbUser) => {
+      if (fbUser) {
+        setUser({
+          uid: fbUser.uid,
+          name: fbUser.displayName || fbUser.email?.split('@')[0] || 'Credora User',
+          email: fbUser.email || '',
+        });
+      } else {
+        setUser((prev) => (prev?.uid === 'demo-user' ? prev : null));
+      }
+      setAuthReady(true);
+    });
+    return () => unsub();
+  }, []);
+
+  const handleLogin = (loggedInUser: AuthUser) => {
+    setUser(loggedInUser);
+    try {
+      const savedTx = localStorage.getItem(`credora_transactions_${loggedInUser.email}`);
+      setTransactions(savedTx ? JSON.parse(savedTx) : INITIAL_TRANSACTIONS);
+      const savedGoals = localStorage.getItem(`credora_goals_${loggedInUser.email}`);
+      setGoals(savedGoals ? JSON.parse(savedGoals) : INITIAL_GOALS);
+    } catch {
+      setTransactions(INITIAL_TRANSACTIONS);
+      setGoals(INITIAL_GOALS);
+    }
+  };
+
+  const handleLogout = async () => {
+    localStorage.removeItem('credora_demo_session');
+    if (isFirebaseConfigured && auth) {
+      await signOut(auth).catch(() => {});
+    }
+    setUser(null);
+  };
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-sm text-slate-400">
+        Checking authentication...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthGate onLogin={handleLogin} />;
+  }
 
   const handleAddTransaction = (tx: Omit<Transaction, 'id'>) => {
     setTransactions((prev) => [{ ...tx, id: `tx-${Date.now()}` }, ...prev]);
@@ -94,7 +165,7 @@ export function App() {
             </div>
           </div>
 
-          <nav className="flex flex-wrap gap-1.5">
+          <nav className="flex flex-wrap items-center gap-1.5">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
@@ -113,6 +184,17 @@ export function App() {
                 </button>
               );
             })}
+            <div className="ml-2 flex items-center gap-2 border-l border-slate-800 pl-3">
+              <span className="hidden sm:inline text-xs text-slate-400">{user.name}</span>
+              <button
+                onClick={handleLogout}
+                title="Log out"
+                className="flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden md:inline">Log Out</span>
+              </button>
+            </div>
           </nav>
         </div>
       </header>
