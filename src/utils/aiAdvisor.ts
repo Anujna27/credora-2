@@ -85,7 +85,7 @@ User question: ${query}`;
       ? 'https://api.groq.com/openai/v1/chat/completions'
       : 'https://openrouter.ai/api/v1/chat/completions';
     const candidateModels = isGroq
-      ? ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'gemma2-9b-it']
+      ? ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'openai/gpt-oss-20b', 'qwen/qwen3-32b']
       : ['openrouter/free', 'meta-llama/llama-3.3-70b-instruct:free', 'google/gemma-2-9b-it:free'];
 
     let lastError = 'Unknown error';
