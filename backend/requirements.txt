@@ -8,7 +8,6 @@ numpy>=2.0
 sentence-transformers>=3.0
 pymupdf>=1.24
 llama-index-core>=0.12
-llama-index-vector-stores-redis>=0.5
 llama-index-embeddings-huggingface>=0.4
 litellm>=1.50
 pytest>=8.0
