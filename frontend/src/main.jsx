@@ -1,13 +1,106 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
+import { MarkdownText } from './markdown.jsx';
 import './style.css';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
 
+const SUGGESTIONS = [
+  {
+    title: 'Banking Services',
+    prompt: 'What is NEFT and how does it work?',
+  },
+  {
+    title: 'Education Loans',
+    prompt: "What are SBI's education loan interest rates?",
+  },
+  {
+    title: 'Compare Banks',
+    prompt: 'Compare education loan rates from the indexed banks.',
+  },
+  {
+    title: 'Government Schemes',
+    prompt: 'What government schemes are available on JanSamarth?',
+  },
+  {
+    title: 'RBI Regulations',
+    prompt: 'What is the RBI Integrated Ombudsman Scheme?',
+  },
+  {
+    title: 'Card Security',
+    prompt: 'How can I reset my ATM PIN?',
+  },
+];
+
+const OFFICIAL_INSTITUTIONS = [
+  'Reserve Bank of India (RBI)',
+  'State Bank of India (SBI)',
+  'Canara Bank',
+  'Bank of Baroda',
+  'Punjab National Bank',
+  'JanSamarth & MyScheme',
+];
+
+function SendIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line x1="22" y1="2" x2="11" y2="13" />
+      <polygon points="22 2 15 22 11 13 2 9 22 2" />
+    </svg>
+  );
+}
+
+function ChatIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+  );
+}
+
+function DocIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+    </svg>
+  );
+}
+
+function MenuIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line x1="3" y1="6" x2="21" y2="6" />
+      <line x1="3" y1="12" x2="21" y2="12" />
+      <line x1="3" y1="18" x2="21" y2="18" />
+    </svg>
+  );
+}
+
 function App() {
+  const [view, setView] = useState('chat'); // 'chat' | 'admin'
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [authToken, setAuthToken] = useState(() => sessionStorage.getItem('credora_token') || 'customer-demo');
+  const [authUser, setAuthUser] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('credora_user') || 'null');
+    } catch {
+      return null;
+    }
+  });
+  const [authModal, setAuthModal] = useState(false);
+  const [authMode, setAuthMode] = useState('login'); // 'login' | 'register'
+  const [authEmail, setAuthEmail] = useState('');
+  const [authName, setAuthName] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authError, setAuthError] = useState('');
+
+  const [sessionId, setSessionId] = useState(null);
+  const [conversations, setConversations] = useState([]);
   const [messages, setMessages] = useState([]);
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(false);
+  const [refreshingSources, setRefreshingSources] = useState(false);
 
   const [file, setFile] = useState(null);
   const [docId, setDocId] = useState('');
@@ -18,6 +111,12 @@ function App() {
   const [uploadStatus, setUploadStatus] = useState({ type: '', text: '' });
   const [docs, setDocs] = useState([]);
   const [loadingDocs, setLoadingDocs] = useState(false);
+
+  const chatEndRef = useRef(null);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, loading]);
 
   async function loadDocuments() {
     setLoadingDocs(true);
@@ -58,28 +157,61 @@ function App() {
     setLoadingDocs(false);
   }
 
+  async function loadHistory(activeSessionId = sessionId) {
+    try {
+      const qs = activeSessionId ? `?session_id=${encodeURIComponent(activeSessionId)}` : '';
+      const r = await fetch(`${API}/chat/history${qs}`, {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      if (r.ok) {
+        const data = await r.json();
+        setConversations(data.conversations || []);
+        if (activeSessionId && Array.isArray(data.messages)) {
+          setMessages(
+            data.messages.map((m) => ({
+              who: m.role === 'user' ? 'user' : 'bot',
+              text: m.role === 'user' ? m.content : undefined,
+              answer: m.role === 'assistant' ? m.content : undefined,
+              route: m.route,
+              cached: m.cached,
+              confidence: m.confidence,
+              status: m.status,
+              sources: m.sources || [],
+            }))
+          );
+        }
+      }
+    } catch {
+      // Backend might not be running
+    }
+  }
+
   useEffect(() => {
     loadDocuments();
-  }, []);
+    loadHistory(null);
+  }, [authToken]);
 
-  async function send(e) {
-    e.preventDefault();
-    if (!q.trim() || loading) return;
-    const text = q;
+  async function submitQuery(text) {
+    const clean = text.trim();
+    if (!clean || loading) return;
+    setView('chat');
+    setSidebarOpen(false);
     setQ('');
-    setMessages((x) => [...x, { who: 'user', text }]);
+    setMessages((x) => [...x, { who: 'user', text: clean }]);
     setLoading(true);
     try {
       const r = await fetch(`${API}/chat`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer customer-demo',
+          Authorization: `Bearer ${authToken}`,
         },
-        body: JSON.stringify({ query: text }),
+        body: JSON.stringify({ query: clean, session_id: sessionId || 'default' }),
       });
       const data = await r.json();
+      if (data.session_id) setSessionId(data.session_id);
       setMessages((x) => [...x, { who: 'bot', ...data }]);
+      loadHistory(null);
     } catch (err) {
       setMessages((x) => [
         ...x,
@@ -91,6 +223,92 @@ function App() {
       ]);
     }
     setLoading(false);
+  }
+
+  async function deleteConversationItem(cid, e) {
+    e.stopPropagation();
+    try {
+      const r = await fetch(`${API}/chat/history/${encodeURIComponent(cid)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      if (r.ok) {
+        if (sessionId === cid) {
+          setSessionId(null);
+          setMessages([]);
+        }
+        await loadHistory(null);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  async function handleAuthSubmit(e) {
+    e.preventDefault();
+    setAuthError('');
+    const endpoint = authMode === 'login' ? '/auth/login' : '/auth/register';
+    const payload =
+      authMode === 'login'
+        ? { email: authEmail, password: authPassword }
+        : { email: authEmail, name: authName, password: authPassword };
+    try {
+      const r = await fetch(`${API}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        setAuthError(d.detail || 'Authentication failed');
+        return;
+      }
+      sessionStorage.setItem('credora_token', d.access_token);
+      sessionStorage.setItem('credora_user', JSON.stringify(d.user));
+      setAuthToken(d.access_token);
+      setAuthUser(d.user);
+      setSessionId(null);
+      setMessages([]);
+      setAuthModal(false);
+    } catch {
+      setAuthError('Backend unavailable');
+    }
+  }
+
+  async function refreshOfficialSources() {
+    setRefreshingSources(true);
+    setUploadStatus({ type: 'info', text: 'Checking official banking sources…' });
+    try {
+      const r = await fetch(`${API}/admin/sources/refresh`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer staff-demo' },
+      });
+      const d = await r.json();
+      if (r.ok) {
+        const verifiedCount = (d.results || []).filter((x) => x.status === 'verified').length;
+        setUploadStatus({
+          type: 'success',
+          text: `Checked ${d.checked} official sources (${verifiedCount} verified).`,
+        });
+      } else {
+        setUploadStatus({ type: 'error', text: d.detail || 'Refresh failed' });
+      }
+    } catch {
+      setUploadStatus({ type: 'error', text: 'Backend unavailable' });
+    }
+    setRefreshingSources(false);
+  }
+
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    submitQuery(q);
+  }
+
+  function handleKeyDown(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      submitQuery(q);
+    }
   }
 
   async function uploadFile(e) {
@@ -151,179 +369,426 @@ function App() {
   }
 
   return (
-    <main>
-      <header>
-        <div className="mark">C</div>
-        <div>
-          <h1>Credora</h1>
-          <p>Secure banking support</p>
-        </div>
-        <button type="button" onClick={() => setMessages([])}>
-          Clear
-        </button>
-      </header>
-
-      <section className="chat">
-        {!messages.length && (
-          <div className="welcome">
-            <h2>How can we help?</h2>
-            <p>
-              Ask about transfers, cards, accounts, loans, or general banking
-              terms.
-            </p>
-            <div className="chips">
-              {[
-                'How can I reset my ATM PIN?',
-                'What is NEFT?',
-                'Compare NEFT and RTGS',
-              ].map((x) => (
-                <button type="button" key={x} onClick={() => setQ(x)}>
-                  {x}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {messages.map((m, i) => (
-          <div className={'row ' + m.who} key={i}>
-            <div className="bubble">
-              {m.who === 'user' ? m.text : m.answer}
-              {m.who === 'bot' && (
-                <div className="meta">
-                  <span>{m.route}</span>
-                  <span>{m.cached ? 'CACHE HIT' : 'CACHE MISS'}</span>
-                  <span>Confidence {Math.round((m.confidence || 0) * 100)}%</span>
-                  {m.status && m.status !== 'success' && (
-                    <span>Status: {m.status}</span>
-                  )}
-                  {m.sources?.length > 0 && (
-                    <details open>
-                      <summary>Sources ({m.sources.length})</summary>
-                      {m.sources.map((s, idx) => (
-                        <div key={`${s.document_id}-${s.chunk_id || idx}`}>
-                          <strong>{s.document_name}</strong> · page{' '}
-                          {s.page_number ?? '—'} · v{s.version || '1'}
-                          {s.chunk_id ? ` (${s.chunk_id})` : ''}
-                        </div>
-                      ))}
-                    </details>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
-
-        {loading && (
-          <div className="row bot">
-            <div className="bubble">Checking approved sources…</div>
-          </div>
-        )}
-      </section>
-
-      <form onSubmit={send}>
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Ask a banking question…"
+    <div className="app-layout">
+      {sidebarOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
         />
-        <button type="submit" disabled={loading}>
-          Send
-        </button>
-      </form>
+      )}
 
-      <details className="admin">
-        <summary>Administrator document upload</summary>
-        <form onSubmit={uploadFile} className="admin-form">
-          <div className="admin-row">
-            <input
-              type="file"
-              accept="application/pdf"
-              disabled={uploading}
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-            />
-            <button type="submit" disabled={!file || uploading}>
-              {uploading ? 'Processing…' : 'Upload PDF'}
-            </button>
+      <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`} aria-label="Workspace navigation">
+        <div className="sidebar-brand">
+          <div className="brand-mark" aria-hidden="true">C</div>
+          <div>
+            <h1>Credora</h1>
+            <p>Secure banking support</p>
           </div>
-          <div className="admin-row">
-            <input
-              value={docId}
-              onChange={(e) => setDocId(e.target.value)}
-              placeholder="Document ID (optional, for update)"
-              disabled={uploading}
-            />
-            <input
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              placeholder="Category"
-              disabled={uploading}
-            />
-            <select
-              value={accessLevel}
-              onChange={(e) => setAccessLevel(e.target.value)}
-              disabled={uploading}
-            >
-              <option value="PUBLIC">PUBLIC</option>
-              <option value="CUSTOMER">CUSTOMER</option>
-              <option value="INTERNAL">INTERNAL</option>
-            </select>
-            <input
-              value={version}
-              onChange={(e) => setVersion(e.target.value)}
-              placeholder="Version"
-              disabled={uploading}
-            />
-          </div>
-        </form>
+        </div>
 
-        {uploadStatus.text && (
-          <div className={`upload-status ${uploadStatus.type}`}>
-            {uploadStatus.text}
-          </div>
-        )}
+        <nav className="sidebar-nav">
+          <span className="nav-label">Workspace</span>
+          <button
+            type="button"
+            className={`nav-item ${view === 'chat' ? 'active' : ''}`}
+            onClick={() => {
+              setView('chat');
+              setSidebarOpen(false);
+            }}
+          >
+            <ChatIcon />
+            <span>Banking Assistant</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-item ${view === 'admin' ? 'active' : ''}`}
+            onClick={() => {
+              setView('admin');
+              setSidebarOpen(false);
+            }}
+          >
+            <DocIcon />
+            <span>Policy Library</span>
+            <span className="nav-count">{docs.length}</span>
+          </button>
+        </nav>
 
-        <div className="doc-list">
-          <div className="doc-list-header">
-            <strong>Indexed Documents ({docs.length})</strong>
-            <button
-              type="button"
-              onClick={loadDocuments}
-              disabled={loadingDocs}
-            >
-              {loadingDocs ? 'Refreshing…' : 'Refresh'}
-            </button>
-          </div>
-          {docs.length === 0 ? (
-            <small>No documents indexed yet.</small>
+        <div className="sidebar-section">
+          <span className="nav-label">Conversations</span>
+          {conversations.length === 0 ? (
+            <p className="sidebar-empty">No saved conversations</p>
           ) : (
-            <ul>
-              {docs.map((d) => (
-                <li key={d.document_id}>
-                  <span>
-                    <strong>{d.document_name}</strong> ({d.document_id}) ·{' '}
-                    {d.access_level} · v{d.version} · {d.pageCount} pg ·{' '}
-                    {d.chunks} chunks · processed
-                  </span>
+            <ul className="conv-list">
+              {conversations.slice(0, 12).map((c) => (
+                <li key={c.id} className={sessionId === c.id ? 'active' : ''}>
                   <button
                     type="button"
-                    className="delete-btn"
-                    onClick={() => deleteDoc(d.document_id)}
+                    className="conv-btn"
+                    onClick={() => {
+                      setSessionId(c.id);
+                      setView('chat');
+                      setSidebarOpen(false);
+                      loadHistory(c.id);
+                    }}
                   >
-                    Delete
+                    {c.title}
+                  </button>
+                  <button
+                    type="button"
+                    className="conv-del"
+                    aria-label="Delete conversation"
+                    onClick={(e) => deleteConversationItem(c.id, e)}
+                  >
+                    ×
                   </button>
                 </li>
               ))}
             </ul>
           )}
         </div>
-      </details>
 
-      <footer>
-        Demo authentication · Never share your PIN, password, or OTP
-      </footer>
-    </main>
+        <div className="sidebar-footer">
+          <div className="auth-status-row">
+            <span>{authUser ? `${authUser.name} (${authUser.role})` : 'Demo customer'}</span>
+            <button type="button" className="btn-link" onClick={() => setAuthModal(true)}>
+              {authUser ? 'Switch' : 'Sign in'}
+            </button>
+          </div>
+          <p>Never share PIN, password, or OTP</p>
+        </div>
+      </aside>
+
+      <div className="workspace">
+        <header className="topbar">
+          <div className="topbar-left">
+            <button
+              type="button"
+              className="menu-btn"
+              onClick={() => setSidebarOpen((v) => !v)}
+              aria-label="Toggle navigation"
+            >
+              <MenuIcon />
+            </button>
+            <h2 className="topbar-title">
+              {view === 'chat' ? 'Banking Assistant' : 'Policy Library'}
+            </h2>
+          </div>
+          <div className="topbar-actions">
+            {view === 'chat' && (
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => {
+                  setSessionId(null);
+                  setMessages([]);
+                }}
+                disabled={messages.length === 0 && !sessionId}
+              >
+                New conversation
+              </button>
+            )}
+          </div>
+        </header>
+
+        {view === 'admin' ? (
+          <main className="admin-workspace">
+            <div className="admin-grid-layout">
+              <section className="panel-card" aria-label="Upload policy PDF">
+                <h3>Upload Policy PDF</h3>
+                <p className="panel-sub">
+                  Ingest official or demonstration PDFs page-by-page into Redis Vector Search (staff-demo).
+                </p>
+                <form onSubmit={uploadFile} className="admin-form">
+                  <label className="file-drop">
+                    <input
+                      type="file"
+                      accept="application/pdf"
+                      disabled={uploading}
+                      onChange={(e) => setFile(e.target.files?.[0] || null)}
+                    />
+                    <span>{file ? file.name : 'Select a PDF document…'}</span>
+                  </label>
+                  <div className="field-row">
+                    <input
+                      value={docId}
+                      onChange={(e) => setDocId(e.target.value)}
+                      placeholder="Document ID (optional, for update)"
+                      aria-label="Document ID"
+                      disabled={uploading}
+                    />
+                    <input
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                      placeholder="Category"
+                      aria-label="Category"
+                      disabled={uploading}
+                    />
+                  </div>
+                  <div className="field-row">
+                    <select
+                      value={accessLevel}
+                      onChange={(e) => setAccessLevel(e.target.value)}
+                      aria-label="Access level"
+                      disabled={uploading}
+                    >
+                      <option value="PUBLIC">PUBLIC</option>
+                      <option value="CUSTOMER">CUSTOMER</option>
+                      <option value="INTERNAL">INTERNAL</option>
+                    </select>
+                    <input
+                      value={version}
+                      onChange={(e) => setVersion(e.target.value)}
+                      placeholder="Version"
+                      aria-label="Version"
+                      disabled={uploading}
+                    />
+                  </div>
+                  <button type="submit" className="btn-primary" disabled={!file || uploading}>
+                    {uploading ? 'Processing PDF…' : 'Upload & Index PDF'}
+                  </button>
+                </form>
+                {uploadStatus.text && (
+                  <div className={`upload-status ${uploadStatus.type}`} role="status">
+                    {uploadStatus.text}
+                  </div>
+                )}
+              </section>
+
+              <section className="panel-card" aria-label="Indexed documents">
+                <div className="panel-header-row">
+                  <div>
+                    <h3>Indexed Documents ({docs.length})</h3>
+                    <p className="panel-sub">Active chunks available for authorized retrieval.</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    onClick={refreshOfficialSources}
+                    disabled={refreshingSources}
+                  >
+                    {refreshingSources ? 'Checking…' : 'Refresh Sources'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    onClick={loadDocuments}
+                    disabled={loadingDocs}
+                  >
+                    {loadingDocs ? 'Refreshing…' : 'Refresh'}
+                  </button>
+                </div>
+                {docs.length === 0 ? (
+                  <p className="empty-docs">No documents indexed yet.</p>
+                ) : (
+                  <ul className="doc-cards">
+                    {docs.map((d) => (
+                      <li key={d.document_id} className="doc-item">
+                        <div className="doc-info">
+                          <strong>{d.document_name}</strong>
+                          <span>
+                            {d.document_id} · {d.access_level} · v{d.version} · {d.pageCount} pg · {d.chunks} chunks
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          className="delete-btn"
+                          onClick={() => deleteDoc(d.document_id)}
+                        >
+                          Delete
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </div>
+          </main>
+        ) : (
+          <>
+            <main className="chat-scroll" aria-live="polite">
+              <div className="chat-container">
+                {messages.length === 0 ? (
+                  <section className="welcome">
+                    <div className="welcome-header">
+                      <span className="welcome-eyebrow">Verified policy and scheme retrieval</span>
+                      <h2>Banking policy and loan support</h2>
+                      <p>
+                        Ask about banking services, education loan rates, government financial schemes, or
+                        uploaded policy documents. Every policy answer is grounded in verified sources.
+                      </p>
+                    </div>
+                    <div className="suggestion-grid">
+                      {SUGGESTIONS.map((s) => (
+                        <button
+                          type="button"
+                          key={s.title}
+                          className="suggestion-card"
+                          onClick={() => submitQuery(s.prompt)}
+                        >
+                          <span className="suggestion-title">{s.title}</span>
+                          <span className="suggestion-prompt">{s.prompt}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                ) : (
+                  <div className="message-list">
+                    {messages.map((m, i) => {
+                      const isUser = m.who === 'user';
+                      const isAbstained = m.status === 'abstained';
+                      return (
+                        <div className={`msg-row ${isUser ? 'user' : 'bot'}`} key={i}>
+                          <div
+                            className={`${isUser ? 'user-bubble' : 'bot-card'} ${
+                              isAbstained ? 'abstained-card' : ''
+                            }`}
+                          >
+                            {isUser ? (
+                              <p className="user-text">{m.text}</p>
+                            ) : (
+                              <>
+                                <MarkdownText text={m.answer} />
+                                {m.route !== 'CONVERSATIONAL' && (
+                                  <div className="meta">
+                                    {m.route && <span className="badge">{m.route}</span>}
+                                    <span className="badge">
+                                      {m.cached ? 'CACHE HIT' : 'CACHE MISS'}
+                                    </span>
+                                    <span className="badge">
+                                      Confidence {Math.round((m.confidence || 0) * 100)}%
+                                    </span>
+                                    {m.status && m.status !== 'success' && (
+                                      <span className="badge">Status: {m.status}</span>
+                                    )}
+                                  </div>
+                                )}
+                                {m.sources?.length > 0 && (
+                                  <details className="sources-box">
+                                    <summary>Sources ({m.sources.length})</summary>
+                                    <ul className="sources-list">
+                                      {m.sources.map((s, idx) => (
+                                        <li key={`${s.document_id}-${s.chunk_id || idx}`}>
+                                          <div className="source-title">
+                                            <strong>{s.document_name}</strong>
+                                            {s.institution ? ` · ${s.institution}` : ''}
+                                            {s.page_number ? ` · p. ${s.page_number}` : ''}
+                                          </div>
+                                          <div className="source-sub">
+                                            {s.product_name ? <span>{s.product_name}</span> : null}
+                                            {s.effective_date ? (
+                                              <span>Effective: {s.effective_date}</span>
+                                            ) : null}
+                                            <span>v{s.version || '1'}</span>
+                                            {s.source_url && (
+                                              <a
+                                                href={s.source_url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                              >
+                                                Official link
+                                              </a>
+                                            )}
+                                          </div>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </details>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    {loading && (
+                      <div className="msg-row bot">
+                        <div className="bot-card typing-card" role="status">
+                          <span className="dot" />
+                          <span className="dot" />
+                          <span className="dot" />
+                          <span className="typing-text">Checking verified sources…</span>
+                        </div>
+                      </div>
+                    )}
+                    <div ref={chatEndRef} />
+                  </div>
+                )}
+              </div>
+            </main>
+
+            <footer className="composer-wrap">
+              <form onSubmit={handleFormSubmit} className="composer">
+                <textarea
+                  rows={1}
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Ask a banking question…"
+                  aria-label="Ask a banking question"
+                  disabled={loading}
+                />
+                <button
+                  type="submit"
+                  className="send-btn"
+                  disabled={loading || !q.trim()}
+                  aria-label="Send message"
+                >
+                  <SendIcon />
+                </button>
+              </form>
+            </footer>
+          </>
+        )}
+      </div>
+      {authModal && (
+        <div className="modal-backdrop" onClick={() => setAuthModal(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <h3>{authMode === 'login' ? 'Sign in to Credora' : 'Create customer account'}</h3>
+            <form onSubmit={handleAuthSubmit} className="admin-form">
+              {authMode === 'register' && (
+                <input
+                  value={authName}
+                  onChange={(e) => setAuthName(e.target.value)}
+                  placeholder="Full name"
+                  required
+                />
+              )}
+              <input
+                type="email"
+                value={authEmail}
+                onChange={(e) => setAuthEmail(e.target.value)}
+                placeholder="Email (e.g. customer@credora.demo)"
+                required
+              />
+              <input
+                type="password"
+                value={authPassword}
+                onChange={(e) => setAuthPassword(e.target.value)}
+                placeholder="Password"
+                required
+              />
+              {authError && <div className="upload-status error">{authError}</div>}
+              <button type="submit" className="btn-primary">
+                {authMode === 'login' ? 'Sign in' : 'Register'}
+              </button>
+            </form>
+            <button
+              type="button"
+              className="btn-link"
+              style={{ marginTop: 10 }}
+              onClick={() => {
+                setAuthMode((m) => (m === 'login' ? 'register' : 'login'));
+                setAuthError('');
+              }}
+            >
+              {authMode === 'login' ? 'Need an account? Register' : 'Already have an account? Sign in'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

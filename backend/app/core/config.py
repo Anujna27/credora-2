@@ -7,9 +7,9 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379"
     faq_threshold: float = 0.82
     low_llm_provider: str = "gemini"
-    low_llm_model: str = "gemini/gemini-3.8-flash"
+    low_llm_model: str = "gemini/gemini-3.5-flash-lite"
     high_llm_provider: str = "groq"
-    high_llm_model: str = "groq/llama-3.3-70b-versatile"
+    high_llm_model: str = "groq/openai/gpt-oss-120b"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     embedding_dim: int = 384
     max_upload_mb: int = 20
@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     retrieval_min_score: float = 0.25
     confidence_min_threshold: float = 0.45
     document_storage_path: str = "data/documents"
+    sqlite_db_path: str = "data/credora.db"
+    jwt_secret: str = "credora-hackathon-dev-secret-change-in-prod"
+    jwt_expire_hours: int = 24
     gemini_api_key: str | None = None
     groq_api_key: str | None = None
     demo_tokens: str = (
